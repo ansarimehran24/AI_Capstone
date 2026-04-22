@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Visionary AI - Image Caption Generator</title>
+  <meta name="description" content="AI-powered image analysis and multi-style caption generator using Gemini." />
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+
+
+  <div class="app-container">
+    <header class="app-header glass-panel">
+      <div class="logo">
+        <span class="logo-icon">✨</span>
+        <h1 class="logo-text">Visionary<span>AI</span></h1>
+      </div>
+      <nav class="nav-tabs">
+        <button class="tab-btn active" data-target="generator-view">Generator</button>
+        <button class="tab-btn" data-target="gallery-view">History (<span id="galleryCount">0</span>)</button>
+        <button class="tab-btn" id="settingsBtn">Settings</button>
+      </nav>
+    </header>
+
+    <main class="main-content">
+      
+      <!-- GENERATOR VIEW -->
+      <section id="generator-view" class="view-section active">
+        
+        <div class="hero-section">
+          <h2 class="hero-title">Unlock the Story in Your Images.</h2>
+          <p class="hero-subtitle">Upload an image to automatically classify it, extract tags, and generate beautiful captions in multiple styles.</p>
+        </div>
+
+        <!-- Upload Area -->
+        <div class="upload-container glass-panel" id="dropZone">
+          <input type="file" id="fileInput" accept="image/png, image/jpeg, image/webp" hidden />
+          <div class="upload-content">
+            <div class="upload-icon">📸</div>
+            <h3>Drag & Drop your image here</h3>
+            <p>or click to browse from your device</p>
+            <button class="btn-primary" onclick="document.getElementById('fileInput').click()">Select Image</button>
+          </div>
+          
+          <!-- Image Preview Area (Hidden initially) -->
+          <div class="preview-area hidden" id="previewArea">
+            <img id="imagePreview" src="" alt="Image Preview" />
+            <button class="btn-primary" id="analyzeBtn">Analyze with AI 🪄</button>
+            <button class="btn-secondary" id="clearBtn">Clear</button>
+          </div>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loadingOverlay" class="loading-overlay hidden">
+          <div class="loader"></div>
+          <p class="loader-text">Gemini is analyzing the image...</p>
+        </div>
+
+        <!-- Results Area -->
+        <div id="resultsArea" class="results-area hidden glass-panel">
+          <h3 class="section-title">AI Analysis Results</h3>
+          
+          <div class="results-grid">
+            <div class="results-meta">
+              <div class="meta-card">
+                <span class="meta-label">Category Classification</span>
+                <span class="meta-value" id="resCategory">Academic</span>
+              </div>
+              <div class="meta-card tags-card">
+                <span class="meta-label">Detected Objects & Context</span>
+                <div class="tags-container" id="resTags">
+                  <!-- Tags injected here -->
+                </div>
+              </div>
+            </div>
+
+            <div class="captions-container">
+              <div class="caption-card">
+                <div class="caption-header">
+                  <span class="caption-icon">📝</span>
+                  <h4>Descriptive</h4>
+                  <button class="copy-btn" data-copy-target="resDesc">Copy</button>
+                </div>
+                <p class="caption-text" id="resDesc">Loading...</p>
+                <span class="caption-hint">For formal documentation and clarity.</span>
+              </div>
+
+              <div class="caption-card">
+                <div class="caption-header">
+                  <span class="caption-icon">🎨</span>
+                  <h4>Creative</h4>
+                  <button class="copy-btn" data-copy-target="resCreative">Copy</button>
+                </div>
+                <p class="caption-text" id="resCreative">Loading...</p>
+                <span class="caption-hint">Catchy and engaging, perfect for social media.</span>
+              </div>
+
+              <div class="caption-card">
+                <div class="caption-header">
+                  <span class="caption-icon">👁️</span>
+                  <h4>Accessibility (Alt-Text)</h4>
+                  <button class="copy-btn" data-copy-target="resAccess">Copy</button>
+                </div>
+                <p class="caption-text" id="resAccess">Loading...</p>
+                <span class="caption-hint">Highly descriptive for screen readers.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- HISTORY VIEW -->
+      <section id="gallery-view" class="view-section">
+        <div class="hero-section">
+          <h2 class="hero-title">Your Caption <span class="gradient-text">History</span></h2>
+          <p class="hero-subtitle">History of all images analyzed and tagged, stored securely in your browser.</p>
+          <button class="btn-secondary btn-small" id="clearGalleryBtn" style="margin-top: 15px;">Clear History</button>
+        </div>
+
+        <div class="gallery-grid" id="galleryGrid">
+          <!-- Gallery items will be injected here -->
+        </div>
+        
+        <div id="emptyGalleryMsg" class="empty-state hidden glass-panel">
+          <span class="empty-icon">📂</span>
+          <h3>No images analyzed yet.</h3>
+          <p>Go to the Generator tab and upload your first image!</p>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden">Message copied to clipboard!</div>
+
+  <!-- Settings Modal (Retro Windows 95 Style) -->
+  <div id="settingsModal" class="modal-overlay hidden">
+    <div class="modal-card win-window">
+      <div class="window-titlebar">Settings.exe <button id="closeSettingsBtn" class="window-close">X</button></div>
+      <div class="window-content">
+        <label for="apiKeyInput" style="display:block; margin-bottom:5px; font-weight:bold;">Enter your Gemini API Key:</label>
+        <input type="password" id="apiKeyInput" placeholder="AIzaSy..." style="width:100%; padding:6px; font-family:var(--font-retro); border: 2px solid; border-color: #808080 white white #808080; background: white;" />
+        <p style="font-size:11px; margin-top:5px; margin-bottom:15px; color:var(--win-dark);">Key is saved securely in your browser's Local Storage. Required to analyze images.</p>
+        <button class="btn-primary" id="saveSettingsBtn" style="width:100%;">Save Config</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
