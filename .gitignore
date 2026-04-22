@@ -1,0 +1,19 @@
+# Scratch/temp files
+scratch.js
+scratch.py
+scratch2.py
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor directories
+.vscode/
+.idea/
+
+# Environment & secrets
+.env
+*.env.local
+
+# Node modules (if applicable)
+node_modules/
